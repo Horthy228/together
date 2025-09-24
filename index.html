@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOGETHER</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        body {
+            background: var(--tg-theme-bg-color, #1a1a2e);
+            color: var(--tg-theme-text-color, #ffffff);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.3s ease;
+        }
+        
+        .container {
+            max-width: 100%;
+            padding: 16px;
+            position: relative;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0 15px;
+            background: var(--tg-theme-secondary-bg-color, #16213e);
+            margin: -16px -16px 20px -16px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--tg-theme-button-color, #3a7bd5);
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: var(--tg-theme-hint-color, #a0a0a0);
+            margin-bottom: 20px;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.4;
+        }
+        
+        /* Экран выбора пути */
+        .path-selection {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .path-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        .path-option {
+            background: var(--tg-theme-secondary-bg-color, #16213e);
+            border: 1px solid var(--tg-theme-section-border-color, #2d3748);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .path-option:active {
+            transform: scale(0.98);
+            background: var(--tg-theme-section-bg-color, #1f2a3e);
+        }
+        
+        .path-icon {
+            font-size: 24px;
+            color: var(--tg-theme-button-color, #3a7bd5);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(58, 123, 213, 0.1);
+            border-radius: 12px;
+        }
+        
+        .path-text {
+            flex: 1;
+        }
+        
+        .path-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--tg-theme-text-color, #ffffff);
+        }
+        
+        .path-desc {
+            font-size: 13px;
+            color: var(--tg-theme-hint-color, #a0a0a0);
+            line-height: 1.4;
+        }
+        
+        /* Контент пути */
+        .path-content {
+            display: none;
+            background: var(--tg-theme-secondary-bg-color, #16213e);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid var(--tg-theme-section-border-color, #2d3748);
+        }
+        
+        .path-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .path-title {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .task {
+            margin-bottom: 20px;
+            padding: 16px;
+            background: var(--tg-theme-bg-color, #1a1a2e);
+            border-radius: 12px;
+            border-left: 4px solid var(--tg-theme-button-color, #3a7bd5);
+        }
+        
+        .task-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--tg-theme-button-color, #3a7bd5);
+        }
+        
+        .encrypted-text {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            line-height: 1.5;
+            border: 1px solid var(--tg-theme-section-border-color, #2d3748);
+            font-size: 14px;
+            word-break: break-word;
+        }
+        
+        .hint {
+            background: rgba(255, 193, 7, 0.1);
+            border-left: 3px solid rgba(255, 193, 7, 0.5);
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #ffc107;
+        }
+        
+        .cross-path-hint {
+            background: rgba(58, 123, 213, 0.1);
+            border-left: 3px solid rgba(58, 123, 213, 0.5);
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--tg-theme-button-color, #3a7bd5);
+        }
+        
+        .input-container {
+            display: flex;
+            margin-top: 12px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--tg-theme-section-border-color, #2d3748);
+        }
+        
+        input {
+            flex: 1;
+            padding: 14px 16px;
+            background: var(--tg-theme-secondary-bg-color, #16213e);
+            border: none;
+            color: var(--tg-theme-text-color, #ffffff);
+            font-size: 16px;
+            outline: none;
+        }
+        
+        input::placeholder {
+            color: var(--tg-theme-hint-color, #a0a0a0);
+        }
+        
+        button {
+            background: var(--tg-theme-button-color, #3a7bd5);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            padding: 0 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 600;
+            min-width: 60px;
+        }
+        
+        button:active {
+            background: var(--tg-theme-button-color, #2a5ba5);
+        }
+        
+        .result {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+            font-size: 14px;
+        }
+        
+        .success {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            color: #4caf50;
+            display: block;
+        }
+        
+        .error {
+            background: rgba(244, 67, 54, 0.1);
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            color: #f44336;
+            display: block;
+        }
+        
+        .final-password {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: var(--tg-theme-secondary-bg-color, #16213e);
+            border-radius: 16px;
+            display: none;
+            border: 1px solid var(--tg-theme-section-border-color, #2d3748);
+        }
+        
+        .password-text {
+            font-size: 22px;
+            letter-spacing: 2px;
+            color: #4caf50;
+            margin: 16px 0;
+            font-family: monospace;
+            font-weight: 700;
+        }
+        
+        .back-button {
+            background: var(--tg-theme-secondary-bg-color, #16213e);
+            color: var(--tg-theme-text-color, #ffffff);
+            border: 1px solid var(--tg-theme-section-border-color, #2d3748);
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: all 0.3s;
+            font-weight: 600;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .back-button:active {
+            background: var(--tg-theme-section-bg-color, #1f2a3e);
+        }
+        
+        .capital-letters {
+            font-weight: bold;
+            color: var(--tg-theme-button-color, #3a7bd5);
+        }
+        
+        .italic-letters {
+            font-style: italic;
+            color: #ffc107;
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: var(--tg-theme-secondary-bg-color, #16213e);
+            border-radius: 2px;
+            margin: 16px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--tg-theme-button-color, #3a7bd5);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 2px;
+        }
+        
+        .share-hint {
+            text-align: center;
+            margin: 20px 0;
+            padding: 12px;
+            background: rgba(58, 123, 213, 0.1);
+            border-radius: 12px;
+            font-size: 13px;
+            color: var(--tg-theme-button-color, #3a7bd5);
+        }
+        
+        .tg-button {
+            background: var(--tg-theme-button-color, #3a7bd5);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        .tg-button:active {
+            background: var(--tg-theme-button-color, #2a5ba5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Экран выбора пути -->
+        <div id="path-selection-screen">
+            <header>
+                <h1>TOGETHER</h1>
+                <div class="subtitle">Выберите свой путь. Каждый ведёт к части истины, но только вместе вы откроете всё.</div>
+            </header>
+            
+            <div class="path-selection">
+                <div class="path-options">
+                    <div class="path-option" onclick="selectPath('light')">
+                        <div class="path-icon">☀️</div>
+                        <div class="path-text">
+                            <div class="path-name">Путь Света</div>
+                            <div class="path-desc">Для тех, кто ищет ясность в символах и прямых указаниях</div>
+                        </div>
+                    </div>
+                    
+                    <div class="path-option" onclick="selectPath('shadow')">
+                        <div class="path-icon">🌙</div>
+                        <div class="path-text">
+                            <div class="path-name">Путь Тени</div>
+                            <div class="path-desc">Для тех, кто видит скрытое в текстах и читает между строк</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="hint">
+                    Выбор необратим. Объединитесь с тем, кто пошёл другим путём, чтобы достичь цели.
+                </div>
+                
+                <div class="share-hint">
+                    Поделитесь ссылкой на мини-приложение с другом, чтобы пройти второй путь
+                </div>
+                
+                <button class="tg-button" onclick="shareApp()">
+                    📤 Поделиться приложением
+                </button>
+            </div>
+        </div>
+        
+        <!-- Контент Пути Света -->
+        <div id="light-path-content" class="path-content">
+            <div class="path-header">
+                <div class="path-title">☀️ Путь Света</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="light-progress"></div>
+                </div>
+            </div>
+            
+            <div class="task">
+                <div class="task-title">Загадка 1: Скрытый смысл</div>
+                <p>Перед вами зашифрованное слово. Найдите ключ к его расшифровке:</p>
+                <div class="encrypted-text">Шххзаж</div>
+                
+                <div class="hint">
+                    Иногда ответ кроется в простом смещении. Семь шагов могут привести к истине.
+                </div>
+                
+                <div class="input-container">
+                    <input type="text" id="light-answer-1" placeholder="Введите ответ...">
+                    <button onclick="checkAnswer('light', 1)">OK</button>
+                </div>
+                <div id="light-result-1" class="result"></div>
+            </div>
+            
+            <div class="task" id="light-task-2" style="display: none;">
+                <div class="task-title">Загадка 2: Тайна текста</div>
+                <p>Изучите этот текст внимательно. В нём скрыто два послания:</p>
+                <div class="encrypted-text">
+                    п<span class="capital-letters">П</span>осмотрите внимательно на этот 
+                    <span class="capital-letters">А</span>бзац. 
+                    <span class="capital-letters">Р</span>азные буквы выделяются 
+                    <span class="capital-letters">О</span>собым образом. 
+                    <span class="capital-letters">Л</span>юди часто не замечают 
+                    <span class="capital-letters">Ь</span> важные детали. 
+                    <span class="capital-letters">2</span>нание приходит с опытом. 
+                    <span class="capital-letters">-</span> 
+                    <span class="capital-letters">Д</span>аже 
+                    <span class="capital-letters">У</span>мные 
+                    <span class="capital-letters">Ш</span>ифровальщики 
+                    <span class="capital-letters">А</span> иногда ошибаются. 
+                    <span class="capital-letters">.</span>
+                    <br><br>
+                    Также обратите внимание на цифры, интегрированные в текст: 
+                    иногда 2нание скрывает 1ну истину, 13а ключом стоит 2нание, 
+                    6отовность к 19ложным путям и 30порность в поисках.
+                </div>
+                
+                <div class="hint">
+                    Иногда самое важное скрыто на виду. Ищите паттерны в выделении и нумерации.
+                </div>
+                
+                <div class="cross-path-hint">
+                    <strong>Подсказка от Пути Тени:</strong> Каждая буква имеет свой числовой эквивалент. А=1, Б=2, В=3 и так далее.
+                </div>
+                
+                <div class="input-container">
+                    <input type="text" id="light-answer-2" placeholder="Введите ответ...">
+                    <button onclick="checkAnswer('light', 2)">OK</button>
+                </div>
+                <div id="light-result-2" class="result"></div>
+            </div>
+            
+            <div class="task" id="light-task-3" style="display: none;">
+                <div class="task-title">Загадка 3: Финальный ключ</div>
+                <p>Расшифруйте это сообщение:</p>
+                <div class="encrypted-text">VE9HRVRIRQ==</div>
+                <p>В тексте есть намёк: <em>Иногда один маленький шаг отделяет нас от истины.</em></p>
+                
+                <div class="hint">
+                    Начните с основ, затем сделайте небольшой сдвиг. Это часть конечного ответа.
+                </div>
+                
+                <div class="input-container">
+                    <input type="text" id="light-answer-3" placeholder="Введите ответ...">
+                    <button onclick="checkAnswer('light', 3)">OK</button>
+                </div>
+                <div id="light-result-3" class="result"></div>
+            </div>
+            
+            <div id="light-final" style="display: none;">
+                <div class="success">Поздравляем! Вы завершили Путь Света.</div>
+                <div class="password-text">TOGETHER---</div>
+                <p>Теперь найдите того, кто прошёл Путь Тени, чтобы объединить знания.</p>
+                
+                <div class="share-hint">
+                    Поделитесь своим прогрессом с другом, который проходит Путь Тени
+                </div>
+                
+                <button class="tg-button" onclick="shareProgress('light')">
+                    📤 Поделиться прогрессом
+                </button>
+                
+                <button class="back-button" onclick="goBackToSelection()">
+                    ← Вернуться к выбору
+                </button>
+            </div>
+        </div>
+        
+        <!-- Контент Пути Тени -->
+        <div id="shadow-path-content" class="path-content">
+            <div class="path-header">
+                <div class="path-title">🌙 Путь Тени</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="shadow-progress"></div>
+                </div>
+            </div>
+            
+            <div class="task">
+                <div class="task-title">Загадка 1: Переплетённые буквы</div>
+                <p>Перед вами зашифрованное слово. Ключ к нему находится у того, кто пошёл другим путём:</p>
+                <div class="encrypted-text">ъгнчгьфхё</div>
+                
+                <div class="hint">
+                    Иногда истина рождается в сотрудничестве. Найдите того, кто знает слово совместных действий.
+                </div>
+                
+                <div class="cross-path-hint">
+                    <strong>Подсказка от Пути Света:</strong> Иногда ответ кроется в простом смещении. Семь шагов могут привести к истине.
+                </div>
+                
+                <div class="input-container">
+                    <input type="text" id="shadow-answer-1" placeholder="Введите ответ...">
+                    <button onclick="checkAnswer('shadow', 1)">OK</button>
+                </div>
+                <div id="shadow-result-1" class="result"></div>
+            </div>
+            
+            <div class="task" id="shadow-task-2" style="display: none;">
+                <div class="task-title">Загадка 2: Язык чисел</div>
+                <p>Эта информация может быть полезна тому, кто пошёл другим путём:</p>
+                <div class="encrypted-text">
+                    Каждая буква имеет свой числовой эквивалент. А=1, Б=2, В=3 и так далее. 
+                    Эта система может служить ключом к пониманию скрытых посланий.
+                </div>
+                
+                <div class="hint">
+                    Иногда помощь заключается не в решении, а в предоставлении инструментов для решения.
+                </div>
+                
+                <div class="input-container">
+                    <input type="text" id="shadow-answer-2" placeholder="Введите ответ...">
+                    <button onclick="checkAnswer('shadow', 2)">OK</button>
+                </div>
+                <div id="shadow-result-2" class="result"></div>
+            </div>
+            
+            <div class="task" id="shadow-task-3" style="display: none;">
+                <div class="task-title">Загадка 3: Скрытый текст</div>
+                <p>В этом тексте скрыто сообщение:</p>
+                <div class="encrypted-text">
+                    Never limit yourself to just one approach. 
+                    <span class="italic-letters">R</span>emember that diversity of thought leads to innovation. 
+                    <span class="italic-letters">C</span>reativity flourishes when we explore multiple perspectives. 
+                    <span class="italic-letters">F</span>lexibility is key in problem-solving. 
+                    <span class="italic-letters">F</span>ollow your intuition but verify with logic. 
+                    <span class="italic-letters">R</span>esilience comes from adapting to change. 
+                    <span class="italic-letters">V</span>ision without action is merely a dream. 
+                    <span class="italic-letters">R</span>eal progress requires both.
+                </div>
+                
+                <div class="hint">
+                    Обратите внимание на выделенные элементы. Иногда форма так же важна, как и содержание.
+                </div>
+                
+                <div class="input-container">
+                    <input type="text" id="shadow-answer-3" placeholder="Введите ответ...">
+                    <button onclick="checkAnswer('shadow', 3)">OK</button>
+                </div>
+                <div id="shadow-result-3" class="result"></div>
+            </div>
+            
+            <div id="shadow-final" style="display: none;">
+                <div class="success">Поздравляем! Вы завершили Путь Тени.</div>
+                <div class="password-text">---RCFFRVR</div>
+                <p>Теперь найдите того, кто прошёл Путь Света, чтобы объединить знания.</p>
+                
+                <div class="share-hint">
+                    Поделитесь своим прогрессом с другом, который проходит Путь Света
+                </div>
+                
+                <button class="tg-button" onclick="shareProgress('shadow')">
+                    📤 Поделиться прогрессом
+                </button>
+                
+                <button class="back-button" onclick="goBackToSelection()">
+                    ← Вернуться к выбору
+                </button>
+            </div>
+        </div>
+        
+        <!-- Финальный экран -->
+        <div id="final-password" class="final-password">
+            <h2>Тайна раскрыта!</h2>
+            <div class="password-text">TOGETHERCFFRVR</div>
+            <p>Поздравляем! Вы объединили усилия и раскрыли главную тайну.</p>
+            
+            <button class="tg-button" onclick="shareResult()">
+                🏆 Поделиться результатом
+            </button>
+            
+            <button class="back-button" onclick="location.reload()">
+                🔄 Начать заново
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация Telegram Web App
+        let tg = window.Telegram.WebApp;
+        
+        // Расширяем приложение на весь экран
+        tg.expand();
+        
+        // Устанавливаем цвет фона и кнопок в соответствии с темой Telegram
+        tg.setHeaderColor('#1a1a2e');
+        tg.setBackgroundColor('#1a1a2e');
+        
+        // Переменные для отслеживания прогресса
+        let currentPath = null;
+        let progress = {
+            light: 0,
+            shadow: 0
+        };
+        
+        // Функция для обновления прогресс-бара
+        function updateProgress(path) {
+            const progressFill = document.getElementById(`${path}-progress`);
+            if (progressFill) {
+                progressFill.style.width = `${progress[path]}%`;
+            }
+        }
+        
+        // Выбор пути
+        function selectPath(path) {
+            currentPath = path;
+            document.getElementById('path-selection-screen').style.display = 'none';
+            document.getElementById(`${path}-path-content`).style.display = 'block';
+            
+            // Вибрация для тактильного отклика
+            if (tg.isVibrationSupported) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+        }
+        
+        // Возврат к выбору пути
+        function goBackToSelection() {
+            document.querySelectorAll('.path-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            document.getElementById('path-selection-screen').style.display = 'block';
+            
+            // Вибрация для тактильного отклика
+            if (tg.isVibrationSupported) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+        }
+        
+        // Проверка ответов
+        function checkAnswer(path, taskNumber) {
+            const answerInput = document.getElementById(`${path}-answer-${taskNumber}`);
+            const resultDiv = document.getElementById(`${path}-result-${taskNumber}`);
+            const answer = answerInput.value.trim().toLowerCase();
+            let correct = false;
+            
+            // Определяем правильные ответы для каждой задачи
+            if (path === 'light') {
+                if (taskNumber === 1) correct = answer === 'сообща';
+                if (taskNumber === 2) correct = answer === 'пароль 2 - душа' || answer === 'балбес';
+                if (taskNumber === 3) correct = answer === 'together';
+            } else {
+                if (taskNumber === 1) correct = answer === 'парольасачя';
+                if (taskNumber === 2) correct = answer === 'алфавит' || answer === 'ключ';
+                if (taskNumber === 3) correct = answer === 'rcffrvr';
+            }
+            
+            if (correct) {
+                resultDiv.textContent = '✓ Правильно!';
+                resultDiv.className = 'result success';
+                
+                // Обновляем прогресс
+                progress[path] = taskNumber * 33.3;
+                updateProgress(path);
+                
+                // Вибрация успеха
+                if (tg.isVibrationSupported) {
+                    tg.HapticFeedback.notificationOccurred('success');
+                }
+                
+                // Показываем следующую задачу
+                if (taskNumber < 3) {
+                    const nextTask = document.getElementById(`${path}-task-${taskNumber + 1}`);
+                    if (nextTask) {
+                        nextTask.style.display = 'block';
+                        
+                        // Прокручиваем к следующей задаче
+                        setTimeout(() => {
+                            nextTask.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 300);
+                    }
+                } else {
+                    // Если это последняя задача, показываем финальное сообщение
+                    document.getElementById(`${path}-final`).style.display = 'block';
+                    
+                    // Проверяем, завершены ли обе стороны
+                    checkCompletion();
+                }
+            } else {
+                resultDiv.textContent = '✗ Неверно. Подумайте ещё.';
+                resultDiv.className = 'result error';
+                
+                // Вибрация ошибки
+                if (tg.isVibrationSupported) {
+                    tg.HapticFeedback.impactOccurred('heavy');
+                }
+            }
+            
+            resultDiv.style.display = 'block';
+        }
+        
+        // Проверка завершения обеих сторон
+        function checkCompletion() {
+            const lightCompleted = document.getElementById('light-final').style.display === 'block';
+            const shadowCompleted = document.getElementById('shadow-final').style.display === 'block';
+            
+            if (lightCompleted && shadowCompleted) {
+                // Показываем финальный пароль через 1 секунду
+                setTimeout(() => {
+                    document.getElementById('final-password').style.display = 'block';
+                    document.getElementById('final-password').scrollIntoView({ behavior: 'smooth' });
+                    
+                    // Вибрация завершения
+                    if (tg.isVibrationSupported) {
+                        tg.HapticFeedback.notificationOccurred('success');
+                    }
+                }, 1000);
+            }
+        }
+        
+        // Функции для кнопок поделиться (заглушки)
+        function shareApp() {
+            if (tg.isVersionAtLeast('6.0')) {
+                tg.shareUrl(
+                    window.location.href, 
+                    'Помоги мне разгадать тайну TOGETHER!'
+                );
+            } else {
+                // Для старых версий Telegram
+                tg.showAlert('Поделитесь ссылкой на это приложение с другом: ' + window.location.href);
+            }
+        }
+        
+        function shareProgress(path) {
+            const pathName = path === 'light' ? 'Света' : 'Тени';
+            const message = `Я прошёл Путь ${pathName} в TOGETHER! Помоги мне разгадать вторую часть тайны.`;
+            
+            if (tg.isVersionAtLeast('6.0')) {
+                tg.shareUrl(window.location.href, message);
+            } else {
+                tg.showAlert(message + '\n\nСсылка: ' + window.location.href);
+            }
+        }
+        
+        function shareResult() {
+            const message = `Я разгадал тайну TOGETHER! Финальный пароль: TOGETHERCFFRVR`;
+            
+            if (tg.isVersionAtLeast('6.0')) {
+                tg.shareUrl(window.location.href, message);
+            } else {
+                tg.showAlert(message);
+            }
+        }
+        
+        // Обработчики событий для клавиши Enter
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('input').forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        const idParts = this.id.split('-');
+                        checkAnswer(idParts[0], idParts[2]);
+                    }
+                });
+            });
+            
+            // Закрываем клавиатуру при клике вне поля ввода
+            document.addEventListener('click', function(e) {
+                if (!e.target.matches('input')) {
+                    // Скрываем клавиатуру
+                    document.activeElement.blur();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
